@@ -51,8 +51,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Objects;
-
 @Mixin(LevelRenderer.class)
 public abstract class MixinLevelRenderer_SkyEvents {
     @Unique
@@ -70,8 +68,9 @@ public abstract class MixinLevelRenderer_SkyEvents {
     @Inject(method = "lambda$addSkyPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;renderEndSky()V", shift = At.Shift.AFTER))
     private static void skyboxify$renderEndSkyboxes(final CallbackInfo ci, @Local(argsOnly = true, name = "state") final SkyRenderState state) {
         final SkyboxManager manager = SkyboxifyImpl.skyboxManager();
-        if (manager.isEnabled()) {
-            manager.render(skyboxify$renderer, Objects.requireNonNull(state.getData(SkyboxRenderState.STATE)));
+        final SkyboxRenderState skyboxState = state.getData(SkyboxRenderState.STATE);
+        if (manager.isEnabled() && skyboxState != null && skyboxify$renderer != null) {
+            manager.render(skyboxify$renderer, skyboxState);
         }
     }
 
@@ -88,8 +87,8 @@ public abstract class MixinLevelRenderer_SkyEvents {
     @WrapWithCondition(method = "lambda$addSkyPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;renderSunMoonAndStars(Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"))
     private static boolean skyboxify$renderSkyboxes(final SkyRenderer instance, final PoseStack poseStack, final float sunAngle, final float moonAngle, final float starAngle, final MoonPhase moonPhase, final float rainBrightness, final float starBrightness, @Local(argsOnly = true, name = "state") final SkyRenderState state) {
         final SkyboxManager manager = SkyboxifyImpl.skyboxManager();
-        if (manager.isEnabled()) {
-            final SkyboxRenderState skyboxState = Objects.requireNonNull(state.getData(SkyboxRenderState.STATE));
+        final SkyboxRenderState skyboxState = state.getData(SkyboxRenderState.STATE);
+        if (manager.isEnabled() && skyboxState != null && skyboxify$renderer != null) {
             manager.render(skyboxify$renderer, skyboxState);
             return !skyboxState.dimension().equals(Level.NETHER);
         } else {
